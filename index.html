@@ -117,7 +117,57 @@ function gecmisiYukle(){
  });
 }
 
-async function gonder(){
+async function gonder(){async function gonder() {
+  const soruKutusu = document.getElementById("question");
+  const mesajAlani = document.getElementById("messages");
+  const soru = soruKutusu.value.trim();
+
+  if (!soru) return;
+
+  soruKutusu.value = "";
+
+  const kullaniciMesaji = document.createElement("div");
+  kullaniciMesaji.className = "msg user";
+  kullaniciMesaji.textContent = soru;
+  mesajAlani.appendChild(kullaniciMesaji);
+
+  const yukleniyor = document.createElement("div");
+  yukleniyor.className = "msg bot";
+  yukleniyor.textContent = "EVREN düşünüyor...";
+  mesajAlani.appendChild(yukleniyor);
+
+  mesajAlani.scrollTop = mesajAlani.scrollHeight;
+
+  messages.push({ role: "user", content: soru });
+
+  try {
+    const cevap = await fetch(
+      "https://winter-flower-e6ba.ibovememoo.workers.dev",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: messages })
+      }
+    );
+
+    const veri = await cevap.json();
+
+    if (!cevap.ok) {
+      throw new Error(veri.error?.message || veri.error || "Bağlantı hatası");
+    }
+
+    const metin = veri.choices?.[0]?.message?.content || "EVREN boş cevap verdi.";
+
+    yukleniyor.textContent = metin;
+    messages.push({ role: "assistant", content: metin });
+    localStorage.setItem("evren_sohbet_gecmisi", JSON.stringify(messages));
+
+  } catch (hata) {
+    yukleniyor.textContent = "Bağlantı hatası: " + hata.message;
+  }
+
+  mesajAlani.scrollTop = mesajAlani.scrollHeight;
+}
  const kutu=document.getElementById("question");
  const soru=kutu.value.trim();
  if(!soru)return;
