@@ -168,42 +168,7 @@ async function gonder(){async function gonder() {
 
   mesajAlani.scrollTop = mesajAlani.scrollHeight;
 }
- const kutu=document.getElementById("question");
- const soru=kutu.value.trim();
- if(!soru)return;
-
- kutu.value="";
- messages.push({role:"user",content:soru});
- kaydet();
- ekle(soru,"user");
-
- const buton=document.querySelector("#entry button");
- buton.disabled=true;
- buton.textContent="Bekle...";
-
- try{
-  const cevap=await fetch(EVREN_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:messages})
-  });
-
-  const veri=await cevap.json();
-  if(!cevap.ok) throw new Error(veri.error?.message||veri.error||"Bağlantı hatası");
-
-  const yanit=veri.choices?.[0]?.message?.content||"EVREN cevap vermedi.";
-  messages.push({role:"assistant",content:yanit});
-  kaydet();
-  ekle(yanit,"bot");
-
- }catch(hata){
-  ekle("Hata: "+hata.message,"bot");
- }
-
- buton.disabled=false;
- buton.textContent="Gönder";
- kutu.focus();
-}
+ 
 
 document.getElementById("question").addEventListener("keydown",function(e){
  if(e.key==="Enter")gonder();
