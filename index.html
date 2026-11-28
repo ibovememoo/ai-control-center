@@ -37,5 +37,28 @@ footer{margin-top:28px;color:#8c96aa;font-size:12px}
 <div class="card"><h2>📱 Metricool</h2><p>Sosyal medya yönetimi</p><div class="status">Bağlantı bekleniyor</div></div>
 </div>
 <footer>AI Kontrol Merkezi • İlk sürüm</footer>
-</body>
+</body><script>
+async function evreniAc() {
+  const soru = prompt("EVREN'e ne sormak istiyorsun?");
+  if (!soru) return;
+
+  try {
+    const cevap = await fetch(
+      "https://winter-flower-e6ba.ibovememoo.workers.dev",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [{ role: "user", content: soru }]
+        })
+      }
+    );
+
+    const veri = await cevap.json();
+    alert(veri.choices?.[0]?.message?.content || JSON.stringify(veri));
+  } catch (hata) {
+    alert("EVREN bağlantı hatası: " + hata.message);
+  }
+}
+</script>
 </html>
