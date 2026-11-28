@@ -70,17 +70,32 @@ footer{margin-top:25px;color:#8c96aa;font-size:12px}
 <footer>AI Kontrol Merkezi • EVREN bağlantılı sürüm</footer>
 
 <script>
+<script>
 const EVREN_URL="https://winter-flower-e6ba.ibovememoo.workers.dev";
+const KAYIT_ADI="evren_sohbet_gecmisi";
 let messages=[];
+
+try {
+  messages=JSON.parse(localStorage.getItem(KAYIT_ADI)||"[]");
+  if(!Array.isArray(messages)) messages=[];
+} catch(e) {
+  messages=[];
+}
+
+function kaydet(){
+  localStorage.setItem(KAYIT_ADI,JSON.stringify(messages));
+}
 
 function acEvren(){
  document.getElementById("chat").style.display="block";
  document.getElementById("chat").scrollIntoView({behavior:"smooth"});
  document.getElementById("question").focus();
 }
+
 function kapat(){
  document.getElementById("chat").style.display="none";
 }
+
 function ekle(metin,kim){
  const alan=document.getElementById("messages");
  const div=document.createElement("div");
@@ -89,37 +104,61 @@ function ekle(metin,kim){
  alan.appendChild(div);
  alan.scrollTop=alan.scrollHeight;
 }
+
+function gecmisiYukle(){
+ const alan=document.getElementById("messages");
+ alan.innerHTML="";
+ if(messages.length===0){
+  ekle("Merhaba! EVREN sohbetine hoş geldin. Bana mesaj yazabilirsin.","bot");
+  return;
+ }
+ messages.forEach(m=>{
+  ekle(m.content,m.role==="user"?"user":"bot");
+ });
+}
+
 async function gonder(){
  const kutu=document.getElementById("question");
  const soru=kutu.value.trim();
  if(!soru)return;
+
  kutu.value="";
- ekle(soru,"user");
  messages.push({role:"user",content:soru});
+ kaydet();
+ ekle(soru,"user");
+
  const buton=document.querySelector("#entry button");
  buton.disabled=true;
  buton.textContent="Bekle...";
+
  try{
   const cevap=await fetch(EVREN_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({messages:messages})
   });
+
   const veri=await cevap.json();
-  if(!cevap.ok)throw new Error(veri.error?.message||veri.error||"Bağlantı hatası");
+  if(!cevap.ok) throw new Error(veri.error?.message||veri.error||"Bağlantı hatası");
+
   const yanit=veri.choices?.[0]?.message?.content||"EVREN cevap vermedi.";
   messages.push({role:"assistant",content:yanit});
+  kaydet();
   ekle(yanit,"bot");
+
  }catch(hata){
   ekle("Hata: "+hata.message,"bot");
  }
+
  buton.disabled=false;
  buton.textContent="Gönder";
  kutu.focus();
 }
+
 document.getElementById("question").addEventListener("keydown",function(e){
  if(e.key==="Enter")gonder();
 });
+
+gecmisiYukle();
 </script>
-</body>
-</html>
+
