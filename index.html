@@ -1,64 +1,125 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Kontrol Merkezi</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131c;color:#fff;font-family:Arial,sans-serif;padding:22px}
-header{padding:22px 0}
-h1{font-size:27px;margin:0 0 8px}
+body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif;padding:20px}
+header{padding:15px 0}
+h1{font-size:27px}
 p{color:#aab1c3}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.card{background:#1c2231;border:1px solid #343d52;border-radius:15px;padding:18px;min-height:110px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1c2231;border:1px solid #343d52;border-radius:15px;padding:16px;min-height:105px}
 .card h2{font-size:17px;margin:0 0 10px}
 .card p{font-size:13px;margin:0}
 .status{color:#f4c66a;font-size:12px;margin-top:13px}
-footer{margin-top:28px;color:#8c96aa;font-size:12px}
+#chat{display:none;margin-top:20px;background:#1c2231;border:1px solid #343d52;border-radius:15px;padding:15px}
+#messages{height:300px;overflow-y:auto;padding:8px}
+.msg{padding:12px;margin:8px 0;border-radius:12px;line-height:1.5;white-space:pre-wrap}
+.user{background:#315b91;text-align:right}
+.bot{background:#30394b}
+#entry{display:flex;gap:8px;margin-top:10px}
+input{min-width:0;flex:1;padding:13px;border-radius:10px;border:1px solid #526078;background:#10131c;color:white;font-size:16px}
+button{padding:12px 16px;border:0;border-radius:10px;background:#3989d0;color:white;font-size:15px}
+footer{margin-top:25px;color:#8c96aa;font-size:12px}
+@media(max-width:500px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🤖 AI KONTROL MERKEZİ</h1>
 <p>Bütün yapay zekâ araçların tek panelde.</p>
 </header>
+
 <div class="grid">
-<div class="card"><h2>🧠 ChatGPT</h2><p>Yapay zekâ asistanı</p><div class="status">Bağlantı bekleniyor</div></div>
-<div class="card"><h2>✨ Gemini</h2><p>Google yapay zekâ</p><div class="status">Bağlantı bekleniyor</div></div>
-<div class="card"><h2>📚 Claude</h2><p>Metin ve analiz asistanı</p><div class="status">Bağlantı bekleniyor</div></div>
-<div class="card" onclick="evreniAc()" style="cursor:pointer">
-  <h2>🌌 EVREN</h2>
-  <p>EVREN yapay zekâ API</p>
-  <div class="status">Bağlantıya hazır</div>
+<div class="card" onclick="window.open('https://chatgpt.com','_blank')">
+<h2>🧠 ChatGPT</h2><p>Yapay zekâ asistanı</p><div class="status">Siteyi aç</div>
 </div>
-<div class="card"><h2>🎬 InVideo</h2><p>Video üretim merkezi</p><div class="status">Bağlantı bekleniyor</div></div>
-<div class="card"><h2>📱 Metricool</h2><p>Sosyal medya yönetimi</p><div class="status">Bağlantı bekleniyor</div></div>
+<div class="card" onclick="window.open('https://gemini.google.com','_blank')">
+<h2>✨ Gemini</h2><p>Google yapay zekâ</p><div class="status">Siteyi aç</div>
 </div>
-<footer>AI Kontrol Merkezi • İlk sürüm</footer>
-</body><script>
-async function evreniAc() {
-  const soru = prompt("EVREN'e ne sormak istiyorsun?");
-  if (!soru) return;
+<div class="card" onclick="window.open('https://claude.ai','_blank')">
+<h2>📚 Claude</h2><p>Metin ve analiz asistanı</p><div class="status">Siteyi aç</div>
+</div>
+<div class="card" onclick="acEvren()">
+<h2>🌌 EVREN</h2><p>EVREN yapay zekâ API</p><div class="status">Sohbeti aç</div>
+</div>
+<div class="card" onclick="window.open('https://invideo.io','_blank')">
+<h2>🎬 InVideo</h2><p>Video üretim merkezi</p><div class="status">Siteyi aç</div>
+</div>
+<div class="card" onclick="window.open('https://metricool.com','_blank')">
+<h2>📱 Metricool</h2><p>Sosyal medya yönetimi</p><div class="status">Siteyi aç</div>
+</div>
+</div>
 
-  try {
-    const cevap = await fetch(
-      "https://winter-flower-e6ba.ibovememoo.workers.dev",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [{ role: "user", content: soru }]
-        })
-      }
-    );
+<section id="chat">
+<h2>🌌 EVREN Sohbet</h2>
+<div id="messages">
+<div class="msg bot">Merhaba! EVREN sohbetine hoş geldin. Bana mesaj yazabilirsin.</div>
+</div>
+<div id="entry">
+<input id="question" placeholder="EVREN'e mesajını yaz..." />
+<button onclick="gonder()">Gönder</button>
+</div>
+<button onclick="kapat()" style="margin-top:10px;background:#596273">Sohbeti kapat</button>
+</section>
 
-    const veri = await cevap.json();
-    alert(veri.choices?.[0]?.message?.content || JSON.stringify(veri));
-  } catch (hata) {
-    alert("EVREN bağlantı hatası: " + hata.message);
-  }
+<footer>AI Kontrol Merkezi • EVREN bağlantılı sürüm</footer>
+
+<script>
+const EVREN_URL="https://winter-flower-e6ba.ibovememoo.workers.dev";
+let messages=[];
+
+function acEvren(){
+ document.getElementById("chat").style.display="block";
+ document.getElementById("chat").scrollIntoView({behavior:"smooth"});
+ document.getElementById("question").focus();
 }
+function kapat(){
+ document.getElementById("chat").style.display="none";
+}
+function ekle(metin,kim){
+ const alan=document.getElementById("messages");
+ const div=document.createElement("div");
+ div.className="msg "+kim;
+ div.textContent=metin;
+ alan.appendChild(div);
+ alan.scrollTop=alan.scrollHeight;
+}
+async function gonder(){
+ const kutu=document.getElementById("question");
+ const soru=kutu.value.trim();
+ if(!soru)return;
+ kutu.value="";
+ ekle(soru,"user");
+ messages.push({role:"user",content:soru});
+ const buton=document.querySelector("#entry button");
+ buton.disabled=true;
+ buton.textContent="Bekle...";
+ try{
+  const cevap=await fetch(EVREN_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:messages})
+  });
+  const veri=await cevap.json();
+  if(!cevap.ok)throw new Error(veri.error?.message||veri.error||"Bağlantı hatası");
+  const yanit=veri.choices?.[0]?.message?.content||"EVREN cevap vermedi.";
+  messages.push({role:"assistant",content:yanit});
+  ekle(yanit,"bot");
+ }catch(hata){
+  ekle("Hata: "+hata.message,"bot");
+ }
+ buton.disabled=false;
+ buton.textContent="Gönder";
+ kutu.focus();
+}
+document.getElementById("question").addEventListener("keydown",function(e){
+ if(e.key==="Enter")gonder();
+});
 </script>
+</body>
 </html>
