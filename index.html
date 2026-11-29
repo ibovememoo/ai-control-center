@@ -3,226 +3,191 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yapay Zeka Kontrol Merkezi</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İbo & Memo EVREN</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;padding:20px;
-  background:#10131d;color:white;
-  font-family:Arial,sans-serif
-}
-h1{text-align:center;font-size:25px}
-.aciklama{text-align:center;color:#aab2c5;margin-bottom:25px}
-.card{
-  background:#1d2435;border:1px solid #35415a;
-  border-radius:22px;padding:22px;margin:15px 0;
-}
-.card h2{margin:0 0 15px;font-size:23px}
-.card p{color:#b8c0d0}
-.link,.ac{
-  color:#ffc34d;text-decoration:none;
-  cursor:pointer;font-size:17px;
-  display:inline-block;margin-top:8px;
-  background:none;border:0;padding:0
-}
-#chat{
-  display:none;background:#1d2435;
-  border:1px solid #46516a;border-radius:18px;
-  padding:15px;margin-top:22px
-}
-.chatbas{
-  display:flex;justify-content:space-between;
-  align-items:center
-}
-#messages{
-  height:350px;overflow-y:auto;
-  padding:8px;margin:12px 0
-}
-.msg{
-  padding:12px;border-radius:12px;
-  margin:9px 0;white-space:pre-wrap;
-  overflow-wrap:anywhere;line-height:1.4
-}
-.user{background:#344866;margin-left:25px}
-.bot{background:#293246;margin-right:25px}
-.giris{display:flex;gap:8px}
-input{
-  flex:1;min-width:0;padding:13px;
-  border-radius:10px;border:0;font-size:16px
-}
-button{
-  border:0;border-radius:10px;
-  padding:12px 16px;background:#ffc34d;
-  color:#171717;font-weight:bold;font-size:15px
-}
+body{margin:0;padding:16px;background:#10131d;color:white;font-family:Arial}
+h1{text-align:center;color:#ffc34d}
+p{color:#bdc5d5;line-height:1.5}
+.card{background:#1d2638;border:1px solid #39465e;border-radius:16px;padding:16px;margin:14px 0}
+button,a{display:inline-block;background:#ffc34d;color:#171717;border:0;border-radius:10px;padding:13px;font-weight:bold;text-decoration:none;cursor:pointer;margin:4px 0}
 button:disabled{opacity:.5}
-.alt{
-  color:#929bad;text-align:center;
-  font-size:12px;margin-top:20px
-}
+.secondary{background:#39465e;color:white}
+input{width:100%;padding:13px;border-radius:9px;border:0;margin:8px 0;font-size:16px}
+#result,#chat{display:none;background:#131b2b;padding:12px;border-radius:12px;margin-top:12px}
+#output,#messages{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+#messages{max-height:350px;overflow:auto}
+.msg{padding:10px;margin:7px 0;border-radius:10px;white-space:pre-wrap}
+.user{background:#354968}.bot{background:#29364c}
+.small{font-size:12px;color:#aab5c9}
 </style>
 </head>
-
 <body>
 
-<h1>Yapay Zeka Kontrol Merkezi</h1>
-<p class="aciklama">Tüm yapay zeka araçların tek yerde</p>
+<h1>🎬 İBO & MEMO EVREN</h1>
+<p style="text-align:center">Yapay Zekâ Kontrol ve İçerik Merkezi</p>
 
 <div class="card">
-<h2>🤖 ChatGPT</h2>
-<p>Yapay zeka asistanı</p>
-<a class="link" href="https://chatgpt.com" target="_blank">Siteyi aç</a>
+<h2>🔥 Günlük 5 Video Üretim Merkezi</h2>
+<p>İbo ve Memo için her gün beş özgün, komik ve paylaşılmaya hazır video paketi hazırla.</p>
+<button id="produce" onclick="produce()">5 VİDEO HAZIRLA</button>
+<p id="status" class="small"></p>
+<div id="result">
+<button onclick="copyAll()">Tümünü kopyala</button>
+<button class="secondary" onclick="openGemini()">Gemini'yi aç</button>
+<div id="output"></div>
+</div>
 </div>
 
 <div class="card">
-<h2>✨ Gemini</h2>
-<p>Google yapay zeka</p>
-<a class="link" href="https://gemini.google.com" target="_blank">Siteyi aç</a>
+<h2>🎥 Google Gemini</h2>
+<p>Mevcut İbo ve Memo referans görselini Gemini'ye yükle. Bordo Doğan SLX ve karakter sesleri sabit kalsın.</p>
+<a href="https://gemini.google.com" target="_blank">GEMINI'Yİ AÇ</a>
 </div>
 
 <div class="card">
-<h2>📚 Claude</h2>
-<p>Metin ve analiz asistanı</p>
-<a class="link" href="https://claude.ai" target="_blank">Siteyi aç</a>
+<h2>🌌 EVREN Yapay Zekâ Asistanı</h2>
+<p>EVREN ile konuş, senaryo üret, fikir geliştir ve içeriklerini düzenle.</p>
+<button onclick="showChat()">EVREN SOHBETİNİ AÇ</button>
+<div id="chat">
+<div id="messages"></div>
+<input id="question" placeholder="EVREN'e mesajını yaz...">
+<button id="send" onclick="sendMessage()">Gönder</button>
+<button class="secondary" onclick="clearChat()">Sohbeti temizle</button>
 </div>
-
-<div class="card" onclick="acEvren()" style="cursor:pointer">
-<h2>🌌 EVREN</h2>
-<p>EVREN yapay zeka asistanı</p>
-<button type="button" onclick="event.stopPropagation();acEvren()">Sohbeti aç</button>
-</div>
-
-<section id="chat">
-  <div class="chatbas">
-    <h2>🌌 EVREN Sohbet</h2>
-    <button type="button" onclick="kapat()">Kapat</button>
-  </div>
-
-  <div id="messages"></div>
-
-  <div class="giris">
-    <input id="question" type="text" placeholder="EVREN'e mesajını yaz...">
-    <button id="send" type="button" onclick="gonder()">Gönder</button>
-  </div>
-  <p class="alt">Sohbet geçmişi bu cihazda saklanır.</p>
-</section>
-
-<div class="card">
-<h2>🎬 InVideo</h2>
-<p>Video üretim merkezi</p>
-<a class="link" href="https://invideo.io" target="_blank">Siteyi aç</a>
 </div>
 
 <div class="card">
-<h2>📱 Metricool</h2>
-<p>Sosyal medya yönetimi</p>
-<a class="link" href="https://metricool.com" target="_blank">Siteyi aç</a>
+<h2>📱 Metricool Yayın Merkezi</h2>
+<p>Gemini'de ürettiğin videoyu kontrol et. Başlık ve açıklamanı hazırla, ardından Metricool üzerinden yayınını planla.</p>
+<a href="https://app.metricool.com" target="_blank">METRICOOL'U AÇ</a>
+</div>
+
+<div class="card">
+<h2>⚙️ Otomasyon çalışma sırası</h2>
+<p>1. EVREN günlük beş içerik hazırlar.</p>
+<p>2. Promptları Gemini'ye gönderirsin.</p>
+<p>3. Videoları Gemini'de üretip indirirsin.</p>
+<p>4. Metricool'da yayınını planlarsın.</p>
+<p class="small">Video üretimi ve yayın işlemleri kullanıcı tarafından başlatılır. Bu panel kendi kendine video üretmez veya paylaşmaz.</p>
 </div>
 
 <script>
-const EVREN_URL =
-"https://winter-flower-e6ba.ibovememoo.workers.dev";
+const API="https://winter-flower-e6ba.ibovememoo.workers.dev";
+let history=[];
+let lastOutput="";
 
-const KAYIT_ADI = "evren_sohbet_gecmisi";
-
-let messages = [];
-
-try {
-  const kayit = JSON.parse(localStorage.getItem(KAYIT_ADI) || "[]");
-  if (Array.isArray(kayit)) messages = kayit;
-} catch(e) {
-  messages = [];
+async function askAI(messages){
+ const r=await fetch(API,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({messages})
+ });
+ const d=await r.json();
+ if(!r.ok)throw Error(d.error?.message||d.error||"Bağlantı hatası");
+ return d.choices?.[0]?.message?.content||"EVREN cevap vermedi.";
 }
 
-const chat = document.getElementById("chat");
-const alan = document.getElementById("messages");
-const kutu = document.getElementById("question");
-const buton = document.getElementById("send");
+async function produce(){
+ const btn=document.getElementById("produce");
+ const status=document.getElementById("status");
+ btn.disabled=true;
+ status.textContent="EVREN beş özgün video hazırlıyor...";
+ document.getElementById("result").style.display="none";
 
-function ekle(metin, tur) {
-  const div = document.createElement("div");
-  div.className = "msg " + tur;
-  div.textContent = metin;
-  alan.appendChild(div);
-  alan.scrollTop = alan.scrollHeight;
-  return div;
+ const prompt=`İbo ve Memo sosyal medya hesabı için bugün beş özgün, gerçekten komik video hazırla.
+
+Yalnızca Google Gemini uygulamasında kullanılacak promptlar üret. Flow ve InVideo kullanma.
+
+İbo: sakin, ağır abi, yerinde laf sokan.
+Memo: Adana ağzına yakın konuşan, kendinden emin, komik.
+Her videoda aynı karakter referans görseli ve bordo Doğan SLX kullanılacak.
+
+Her video için:
+1. Özgün ve komik fikir.
+2. Tercihen 10-15 saniye, 9:16 dikey sahne.
+3. İlk iki saniyede dikkat çekici olay.
+4. Doğal, kısa Türkçe diyaloglar.
+5. Karakterlerin replikleri birbirine karışmasın.
+6. Kamera hareketi ve ses efektleri.
+7. Güçlü, beklenmedik komik final.
+8. Ekran yazısı.
+9. Gemini için ayrı, kopyalanabilir tam prompt.
+10. Sosyal medya başlığı, açıklama, hashtag ve # ile konu etiketleri.
+
+Aile dostu, yüksek komedi, özgün ve anlaşılır olsun. Basit kelime oyunlarını ve eski senaryoları tekrarlama. Beş video birbirinden farklı olsun.`;
+
+ try{
+  lastOutput=await askAI([{role:"user",content:prompt}]);
+  document.getElementById("output").textContent=lastOutput;
+  document.getElementById("result").style.display="block";
+  status.textContent="Beş video paketi hazır!";
+ }catch(e){
+  status.textContent="Hata: "+e.message;
+ }
+ btn.disabled=false;
 }
 
-function gecmisiGoster() {
-  alan.innerHTML = "";
-  messages.forEach(m => {
-    ekle(m.content, m.role === "user" ? "user" : "bot");
-  });
+function copyAll(){
+ if(!lastOutput)return;
+ navigator.clipboard.writeText(lastOutput)
+ .then(()=>alert("İçerikler kopyalandı."))
+ .catch(()=>alert("Metni seçerek kopyalayabilirsin."));
 }
 
-function acEvren() {
-  chat.style.display = "block";
-  gecmisiGoster();
-  kutu.focus();
-  chat.scrollIntoView({behavior:"smooth"});
+function openGemini(){
+ window.open("https://gemini.google.com","_blank");
 }
 
-function kapat() {
-  chat.style.display = "none";
+function showChat(){
+ document.getElementById("chat").style.display="block";
+ renderHistory();
 }
 
-async function gonder() {
-  const soru = kutu.value.trim();
-  if (!soru || buton.disabled) return;
-
-  kutu.value = "";
-  ekle(soru, "user");
-
-  messages.push({role:"user",content:soru});
-  buton.disabled = true;
-
-  const bekle = ekle("EVREN düşünüyor...", "bot");
-
-  try {
-    const cevap = await fetch(EVREN_URL, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages:messages})
-    });
-
-    const veri = await cevap.json();
-
-    if (!cevap.ok) {
-      throw new Error(
-        typeof veri.error === "string"
-        ? veri.error
-        : veri.error?.message || "Sunucu hatası"
-      );
-    }
-
-    const yanit =
-      veri.choices?.[0]?.message?.content ||
-      "EVREN boş cevap verdi.";
-
-    bekle.textContent = yanit;
-
-    messages.push({role:"assistant",content:yanit});
-    localStorage.setItem(KAYIT_ADI,JSON.stringify(messages));
-
-  } catch(hata) {
-    bekle.textContent = "Bağlantı hatası: " + hata.message;
-    messages.pop();
-    localStorage.setItem(KAYIT_ADI,JSON.stringify(messages));
-  }
-
-  buton.disabled = false;
-  kutu.focus();
+function renderHistory(){
+ const area=document.getElementById("messages");
+ area.innerHTML="";
+ history.forEach(m=>{
+  const div=document.createElement("div");
+  div.className="msg "+(m.role==="user"?"user":"bot");
+  div.textContent=m.content;
+  area.appendChild(div);
+ });
+ area.scrollTop=area.scrollHeight;
 }
 
-kutu.addEventListener("keydown",function(e) {
-  if(e.key === "Enter") gonder();
-});
+async function sendMessage(){
+ const input=document.getElementById("question");
+ const btn=document.getElementById("send");
+ const q=input.value.trim();
+ if(!q||btn.disabled)return;
 
-gecmisiGoster();
+ input.value="";
+ history.push({role:"user",content:q});
+ renderHistory();
+ btn.disabled=true;
+
+ history.push({role:"assistant",content:"EVREN düşünüyor..."});
+ renderHistory();
+
+ try{
+  const answer=await askAI(history.slice(0,-1));
+  history[history.length-1].content=answer;
+ }catch(e){
+  history[history.length-1].content="Bağlantı hatası: "+e.message;
+ }
+ renderHistory();
+ btn.disabled=false;
+ input.focus();
+}
+
+function clearChat(){
+ history=[];
+ renderHistory();
+}
 </script>
-
 </body>
 </html>
+
 
