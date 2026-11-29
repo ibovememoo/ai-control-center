@@ -84,8 +84,20 @@ async function askAI(messages){
   headers:{"Content-Type":"application/json"},
   body:JSON.stringify({messages})
  });
- const d=await r.json();
- if(!r.ok)throw Error(d.error?.message||d.error||"Bağlantı hatası");
+
+ const raw=await r.text();
+ let d;
+
+ try{
+  d=JSON.parse(raw);
+ }catch(e){
+  throw new Error("EVREN sunucusu geçerli JSON göndermedi. HTTP "+r.status+" | "+raw.slice(0,180));
+ }
+
+ if(!r.ok){
+  throw new Error("EVREN API HTTP "+r.status+": "+(d.error?.message||d.error||"İstek başarısız"));
+ }
+
  return d.choices?.[0]?.message?.content||"EVREN cevap vermedi.";
 }
 
